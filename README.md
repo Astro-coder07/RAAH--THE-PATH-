@@ -15,12 +15,6 @@ RAAH provides guidance only and is **not** legal or medical advice. In an emerge
 - `scripts/seed.mjs` — Idempotent seed script for Supabase
 
 ## Run Locally (No Build Tools Needed)
-```powershell
-cd "C:\Users\Aditi Narayan Mishra\.gemini\antigravity\scratch\raah"
-python -m http.server 8080
-```
-Then open `http://localhost:8080` in your browser.
-
 ## Connect to Supabase
 1. Create a project at [supabase.com](https://supabase.com) and copy your **Project URL**, **Anon (Publishable) Key**, and **Service Role Key**.
 2. Run `supabase/migrations/001_create_tables.sql` in the **Supabase SQL Editor** (or via `npx supabase db push`).
