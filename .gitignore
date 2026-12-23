@@ -1,6 +1,39 @@
+```gitignore
+# Environment variables and secrets
 .env
-.env*.local
-.env.functions.local
+.env.*
+!.env.example
+*.local
+
+# Credentials and private keys
+service-account.json
+credentials.json
+serviceAccountKey.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Supabase local development state
+supabase/.temp/
+supabase/.branches/
+
+# Dependencies
 node_modules/
+
+# Build output
 dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating system files
 .DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+```
