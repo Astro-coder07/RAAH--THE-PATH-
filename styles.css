@@ -645,3 +645,28 @@ body {
     display: none !important;
   }
 }
+
+/* comfort */
+html.big{zoom:1.18}
+.app-main{line-height:1.6}
+button,.choice-pill,.chip-link,summary,select{min-height:48px}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.choice-row{flex-direction:column}
+textarea,select{font-size:16px}
+.guide{margin:0 0 16px}
+.guide-tools{display:flex;gap:8px;margin-bottom:8px}
+.guide-tools button{flex:1;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--plum-900);font:inherit}
+.guide details{border-left:4px solid var(--plum-700);background:var(--plum-100);padding:0 14px;margin-bottom:10px}
+.guide summary{font-weight:700;cursor:pointer;padding:12px 0}
+.guide ul{padding-left:18px;margin-top:0}
+.note{background:var(--danger-bg);padding:12px;border-radius:10px}
+.check-item small{display:block;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.guide-tools{display:none}}
+
+#connectionBadge{display:none}
+.safety-topbar{gap:8px;flex-wrap:wrap}
+.safety-topbar .guide-tools{margin:0}
+
+.safety-topbar select{min-height:44px;border-radius:10px;font:inherit;padding:0 8px}
+.resource-item[hidden]{display:none}

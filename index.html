@@ -4,15 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RAAH — The Path | Safety & Support</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app-shell">
     <!-- Top Quick-Exit & Status Bar -->
     <div class="safety-topbar">
+<div class="guide-tools"><select data-lang aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="mr">मराठी</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option><option value="gu">ગુજરાતી</option><option value="ur">اردو</option><option value="kn">ಕನ್ನಡ</option></select><button type="button" data-size>A+ Bigger text</button></div>
       <span class="mode-pill" id="connectionBadge">Offline / Local Data</span>
       <button type="button" class="quick-exit-btn" id="quickExitBtn" title="Leave immediately (Esc)">
         Quick Exit ✕
@@ -115,12 +113,14 @@
               </select>
             </label>
 
-            <label class="field-group">
-              <span>Briefly describe the situation (optional, no names)</span>
+            <p class="note">If the person is under 18: under the POCSO law, an adult who learns of sexual abuse, including a helpline worker or doctor, must report it. You can still get help and treatment.</p>
+<label class="field-group">
+<span>Briefly describe the situation (optional, no names)</span>
               <textarea name="situation" id="intakeSituation" rows="3" placeholder="e.g., Need safe shelter, medical checkup, and free legal advice..."></textarea>
             </label>
 
-            <button type="submit" class="primary-btn full-width">Continue to Safety Check →</button>
+            <label class="optin-toggle"><input type="checkbox" name="aiConsent"><span>Optional: send my note to Google Gemini to order my steps. Emails and phone numbers are removed, but names and addresses are not, so leave them out.</span></label>
+<button type="submit" class="primary-btn full-width">Continue to Safety Check →</button>
           </form>
         </div>
       </section>
@@ -131,7 +131,19 @@
           <div class="step-chip">Step 2 of 4 · Offline Safety Check</div>
           <div id="safetyAlertBanner" class="alert-banner"></div>
 
-          <div class="helpline-grid">
+          <div class="guide">
+
+<details open><summary data-hi="अभी इलाज लें">Get medical care now</summary><ul>
+<li data-hi="हर सरकारी और निजी अस्पताल को मुफ़्त इलाज देना होता है। पहले FIR ज़रूरी नहीं।">Every government and private hospital must treat you free. You do not need an FIR first.</li>
+<li data-hi="HIV से बचाव की दवा (PEP) 72 घंटे के अंदर शुरू होनी चाहिए। गर्भ रोकने की दवा भी जल्दी लें।">HIV prevention medicine (PEP) must start within 72 hours. Ask about emergency contraception as early as possible.</li>
+<li data-hi="हो सके तो न नहाएँ, न कपड़े धोएँ। अगर कर चुके हैं, तब भी अस्पताल जाएँ।">If you can, do not bathe or wash clothes. If you already have, still go.</li>
+<li data-hi="आप जाँच के किसी हिस्से से मना कर सकते हैं, फिर भी इलाज मिलेगा।">You can refuse any part of the examination and still get treatment.</li></ul></details>
+<details><summary data-hi="FIR से जुड़े आपके अधिकार">Your FIR rights</summary><ul>
+<li data-hi="किसी भी थाने में ज़ीरो FIR दर्ज करा सकते हैं।">You can file a Zero FIR at any police station.</li>
+<li data-hi="FIR की कॉपी मुफ़्त मिलती है।">Your copy of the FIR is free.</li>
+<li data-hi="महिला का बयान महिला अधिकारी दर्ज करती है।">A woman officer should record a woman's statement.</li>
+<li data-hi="मुफ़्त कानूनी मदद: 15100 (पूरे भारत में), 1516 (दिल्ली)।">Free legal help: <a href="tel:15100">15100</a> (India), <a href="tel:1516">1516</a> (Delhi).</li></ul></details></div>
+<div class="helpline-grid">
             <a href="tel:112" class="helpline-card urgent">
               <span class="helpline-num">112</span>
               <span class="helpline-label">National Emergency (Police / Ambulance)</span>
@@ -236,26 +248,6 @@
             <strong>Neutral reminder tip:</strong> If you set a phone reminder, use a neutral title like <em>"Dentist appointment"</em> or <em>"Library return"</em>.
           </div>
         </div>
-
-        <!-- Supabase Connection Status / Config Panel -->
-        <div class="card settings-card">
-          <h3>Supabase Backend Connection</h3>
-          <p class="muted">Connect your Supabase project URL & anon key to load live database resources and call the Gemini-powered <code>roadmap</code> Edge Function.</p>
-          <div class="stack-form">
-            <label class="field-group">
-              <span>Supabase Project URL</span>
-              <input type="url" id="cfgSupabaseUrl" placeholder="https://your-project.supabase.co" />
-            </label>
-            <label class="field-group">
-              <span>Supabase Anon (Publishable) Key</span>
-              <input type="password" id="cfgSupabaseKey" placeholder="eyJhbGciOi..." />
-            </label>
-            <button type="button" class="secondary-btn" id="saveSupabaseCfgBtn">
-              Save & Test Connection
-            </button>
-            <p class="muted" id="cfgStatusMsg"></p>
-          </div>
-        </div>
       </section>
     </main>
 
@@ -293,7 +285,7 @@
     <h3>About RAAH (“The Path”)</h3>
     <p>RAAH provides safety, medical, legal, and counselling guidance grounded in verified official documents.</p>
     <ul>
-      <li><strong>No account needed:</strong> Your data never leaves your device unless you request an AI roadmap (with phone numbers &amp; emails stripped).</li>
+      <li><strong>No account needed:</strong> your note is sent to the AI only if you tick the box. The site still receives ordinary requests from your browser, and Quick Exit does not erase browser history.</li>
       <li><strong>Quick Exit:</strong> Press <kbd>Esc</kbd> or click <em>Quick Exit</em> to immediately leave this page.</li>
       <li><strong>Disclaimer:</strong> Guidance only — not legal or medical advice.</li>
     </ul>
@@ -301,6 +293,11 @@
   </dialog>
 
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="hi.js"></script>
+<script src="langs.js"></script>
+<script src="app.js"></script>
+<script src="timeline.js"></script>
+<script src="extra.js"></script>
+<script src="partners.js"></script>
 </body>
 </html>

@@ -2,8 +2,6 @@
   const STORAGE_KEYS = {
     OPT_IN: 'raah_opt_in',
     PLAN: 'raah_plan_items',
-    SB_URL: 'raah_sb_url',
-    SB_KEY: 'raah_sb_key'
   };
 
   const state = {
@@ -23,10 +21,11 @@
 
   // --- Helpers ---
   function getSupabaseConfig() {
-    const url = (localStorage.getItem(STORAGE_KEYS.SB_URL) || window.RAAH_CONFIG.SUPABASE_URL || '').trim().replace(/\/$/, '');
-    const key = (localStorage.getItem(STORAGE_KEYS.SB_KEY) || window.RAAH_CONFIG.SUPABASE_ANON_KEY || '').trim();
+    const c = window.RAAH_CONFIG || {};
+    const url = (c.SUPABASE_URL || '').replace(/\/$/, ''), key = c.SUPABASE_ANON_KEY || '';
     return { url, key, configured: Boolean(url && key) };
   }
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
   function stripPII(text) {
     if (!text) return '';
@@ -36,7 +35,7 @@
   }
 
   function quickExit() {
-    window.location.replace(window.RAAH_CONFIG.QUICK_EXIT_URL || 'https://www.google.com');
+    window.location.replace(window.RAAH_CONFIG?.QUICK_EXIT_URL || 'https://www.google.com');
   }
 
   // --- Navigation ---
@@ -45,6 +44,7 @@
       state.history.push(state.screen);
     }
     state.screen = targetScreen;
+    window.scrollTo(0, 0);
 
     document.querySelectorAll('.screen').forEach((el) => {
       el.classList.toggle('active', el.dataset.screen === targetScreen);
@@ -67,13 +67,14 @@
 
     if (sb.configured) {
       try {
-        const headers = { apikey: sb.key };
-        if (sb.key.startsWith('eyJ')) {
-          headers.Authorization = `Bearer ${sb.key}`;
-        }
         const res = await fetch(
           `${sb.url}/rest/v1/resources?select=*,sources(url,fetched_at)&order=city.asc`,
-          { headers }
+          {
+            headers: {
+              apikey: sb.key,
+              Authorization: `Bearer ${sb.key}`
+            }
+          }
         );
         if (res.ok) {
           const rows = await res.json();
@@ -108,7 +109,7 @@
     const container = document.getElementById('resourcesList');
 
     const filtered = state.resources.filter((r) => {
-      const cityMatch = city === 'ALL' || r.city === city || r.city.includes(city);
+      const cityMatch = city === 'ALL' || r.city === city || r.city.startsWith('All India');
       const catMatch = cat === 'ALL' || r.category === cat;
       return cityMatch && catMatch;
     });
@@ -123,18 +124,18 @@
 
     container.innerHTML = filtered
       .map((r) => {
-        const mapsQuery = encodeURIComponent(`${r.name}, ${r.address}`);
+        const mapsQuery = encodeURIComponent(`${esc(r.name)}, ${esc(r.address)}`);
         const langs = Array.isArray(r.languages) ? r.languages.join(', ') : 'Hindi, English';
         return `
           <article class="resource-item">
-            <span class="roadmap-cat">${r.category} · ${r.city}</span>
-            <h3>${r.name}</h3>
-            <p>${r.address}<br/><strong>Hours:</strong> ${r.hours} · <strong>Languages:</strong> ${langs}</p>
-            <div class="verified-tag">Last verified: ${r.verified_at || '2026-03-01'}</div>
+            <span class="roadmap-cat">${esc(r.category)} · ${esc(r.city)}</span>
+            <h3>${esc(r.name)}</h3>
+            <p>${esc(r.address)}<br/><strong>Hours:</strong> ${esc(r.hours)} · <strong>Languages:</strong> ${langs}</p>
+            <div class="verified-tag">${r.verified_at ? `Listed as checked: ${esc(r.verified_at)}` : 'Not yet verified'} · call to confirm</div>
             <div class="resource-actions">
-              <a class="chip-link" href="tel:${r.phone}">Call ${r.phone}</a>
+              <a class="chip-link" href="tel:${esc(r.phone)}">Call ${esc(r.phone)}</a>
               <a class="chip-link" href="https://www.google.com/maps/search/?api=1&query=${mapsQuery}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
-              <a class="chip-link" href="${r.source_url}" target="_blank" rel="noopener noreferrer">Official Source ↗</a>
+              <a class="chip-link" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">Official Source ↗</a>
             </div>
           </article>`;
       })
@@ -162,89 +163,46 @@
     }
   }
 
-  // --- Roadmap Generation (Supabase Edge Function -> fallback to vetted documents) ---
+  // Fixed, reviewed text. AI may only change the order.
+  const STEPS = {
+    safety: ['Safety', 'Get to a safer place', 'Call 112 for police or an ambulance, or 181 for the Women Helpline.', 'https://112.gov.in/'],
+    medical: ['Medical', 'Go to any hospital soon', 'Treatment is free and needs no FIR. HIV prevention (PEP) must start within 72 hours.', 'https://mohfw.gov.in/'],
+    legal: ['Legal', 'Get free legal help', 'Call 15100 (India) or 1516 (Delhi). You can file a Zero FIR at any police station.', 'https://nalsa.gov.in/'],
+    counselling: ['Counselling', 'Talk to someone', 'Call 181, or the National Commission for Women on 7827170170.', 'https://www.ncw.gov.in/'],
+    support: ['Support', 'Find a centre or a trusted person', 'See Nearby for centres. Under 18: call 1098.', 'https://wcd.nic.in/']
+  };
+
   async function buildRoadmap() {
-    const loading = document.getElementById('roadmapLoading');
-    const container = document.getElementById('roadmapContainer');
     const note = document.getElementById('roadmapSourceNote');
-
+    const loading = document.getElementById('roadmapLoading');
+    const i = state.intake, sb = getSupabaseConfig();
+    let order = ['safety', 'medical', 'legal', 'counselling', 'support'];
+    if (i.under18 === 'yes') order = ['safety', 'support', 'medical', 'legal', 'counselling'];
+    const show = (list) => {
+      state.roadmap = list.map((id) => {
+        const [category, title, detail, source_url] = STEPS[id];
+        return { category, title, detail, source_url };
+      });
+      renderRoadmap();
+    };
+    show(order);
+    note.textContent = 'Standard steps. Each links to an official site.';
+    if (!i.aiConsent || !i.situation.trim() || !sb.configured) return;
     loading.classList.remove('hidden');
-    container.innerHTML = '';
-
-    const sanitizedSituation = stripPII(state.intake.situation);
-    const sb = getSupabaseConfig();
-
-    if (sb.configured) {
-      try {
-        const fnHeaders = {
-          'Content-Type': 'application/json',
-          apikey: sb.key
-        };
-        if (sb.key.startsWith('eyJ')) {
-          fnHeaders.Authorization = `Bearer ${sb.key}`;
-        }
-        const res = await fetch(`${sb.url}/functions/v1/roadmap`, {
-          method: 'POST',
-          headers: fnHeaders,
-          body: JSON.stringify({
-            city: state.intake.city,
-            under18: state.intake.under18 === 'yes',
-            situation: sanitizedSituation
-          })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.steps) && data.steps.length > 0) {
-            state.roadmap = data.steps;
-            note.textContent = 'Generated via Supabase Edge Function (Gemini + vetted documents only).';
-            loading.classList.add('hidden');
-            renderRoadmap();
-            return;
-          }
-        }
-      } catch (err) {
-        console.warn('Edge function unavailable, using local vetted roadmap:', err);
+    try {
+      const res = await fetch(`${sb.url}/functions/v1/roadmap`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sb.key}` },
+        body: JSON.stringify({ under18: i.under18 === 'yes', situation: stripPII(i.situation) }),
+        signal: AbortSignal.timeout(8000)
+      });
+      const got = (await res.json()).order;
+      if (res.ok && Array.isArray(got) && got.length === 5 && order.every((id) => got.includes(id))) {
+        show(got);
+        note.textContent = 'Steps ordered for your note. The wording is fixed, not written by AI.';
       }
-    }
-
-    // Fixed vetted fallback plan grounded in official documents
-    state.roadmap = [
-      {
-        category: 'Safety',
-        title: 'Save 112 & 181 on speed dial and identify a safe exit',
-        detail: 'Dial 112 for immediate police/medical dispatch or 181 for 24x7 Women Helpline coordination.',
-        source_url: 'https://112.gov.in/'
-      },
-      {
-        category: 'Medical',
-        title: 'Visit a Sakhi One Stop Centre or government hospital',
-        detail: 'Sakhi One Stop Centres provide confidential medical aid, MLC documentation, and temporary shelter.',
-        source_url: 'https://wcd.nic.in/'
-      },
-      {
-        category: 'Legal',
-        title: 'Request free legal aid via NALSA / DSLSA (1516)',
-        detail: 'You are entitled to free legal representation, Protection Officer assistance, and FIR guidance.',
-        source_url: 'https://nalsa.gov.in/'
-      },
-      {
-        category: 'Counselling',
-        title: 'Speak with a trained counsellor via 181 or NCW (7827170170)',
-        detail: '24x7 tele-counselling is available in Hindi and English without needing to share your name.',
-        source_url: 'https://www.ncw.gov.in/'
-      },
-      {
-        category: 'Support',
-        title: state.intake.under18 === 'yes' ? 'Contact CHILDLINE 1098 for under-18 support' : 'Connect with nearby verified centres in your city',
-        detail: state.intake.under18 === 'yes'
-          ? 'CHILDLINE 1098 provides specialized, child-friendly rescue, shelter, and POCSO legal support.'
-          : 'Use Nearby Help to call verified centres or open directions in Google Maps.',
-        source_url: state.intake.under18 === 'yes' ? 'https://www.childlineindia.org/' : 'https://wcd.delhi.gov.in/'
-      }
-    ];
-    note.textContent = 'Offline vetted roadmap loaded (connect Supabase to enable live Gemini grounding).';
+    } catch { /* keep standard order */ }
     loading.classList.add('hidden');
-    renderRoadmap();
   }
 
   function renderRoadmap() {
@@ -253,10 +211,10 @@
       .map(
         (step) => `
         <article class="roadmap-item">
-          <span class="roadmap-cat">${step.category}</span>
-          <h3>${step.title}</h3>
-          <p>${step.detail}</p>
-          <a class="source-link" href="${step.source_url}" target="_blank" rel="noopener noreferrer">Official Source ↗</a>
+          <span class="roadmap-cat">${esc(step.category)}</span>
+          <h3>${esc(step.title)}</h3>
+          <p>${esc(step.detail)}</p>
+          <a class="source-link" href="${esc(step.source_url)}" target="_blank" rel="noopener noreferrer">Official Source ↗</a>
         </article>`
       )
       .join('');
@@ -297,7 +255,7 @@
         (item, idx) => `
         <label class="check-item">
           <input type="checkbox" data-plan-idx="${idx}" ${item.done ? 'checked' : ''} />
-          <span><strong>[${item.category}]</strong> ${item.title}</span>
+          <span><strong>${esc(item.category)}:</strong> ${esc(item.title)}${item.doneAt ? `<small>Done on ${esc(item.doneAt)}</small>` : ''}</span>
         </label>`
       )
       .join('');
@@ -306,7 +264,9 @@
       cb.addEventListener('change', (e) => {
         const i = Number(e.target.dataset.planIdx);
         state.planItems[i].done = e.target.checked;
+        state.planItems[i].doneAt = e.target.checked ? new Date().toLocaleDateString('en-IN') : '';
         persistPlanIfOptedIn();
+        renderPlan();
       });
     });
   }
@@ -315,11 +275,23 @@
   function init() {
     loadPlanFromStorage();
     loadResources();
+    localStorage.removeItem('raah_sb_url');
+    localStorage.removeItem('raah_sb_key');
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-    // Populate Supabase config inputs
-    const sb = getSupabaseConfig();
-    document.getElementById('cfgSupabaseUrl').value = sb.url;
-    document.getElementById('cfgSupabaseKey').value = sb.key;
+    document.querySelector('[data-lang]').addEventListener('change', (e) => {
+      const lang = e.target.value;
+      document.querySelectorAll('[data-hi]').forEach((el, i) => {
+        el.dataset.en ??= el.innerHTML;
+        el.innerHTML = lang === 'en' ? el.dataset.en : lang === 'hi' ? el.dataset.hi : EXTRA[lang].g[i];
+      });
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+      dict = lang === 'en' ? null : lang === 'hi' ? HI : Object.fromEntries(KEYS.map((k, i) => [k, EXTRA[lang].u[i]]));
+      translate(document.body);
+    });
+    document.querySelector('[data-size]').addEventListener('click', () => document.documentElement.classList.toggle('big'));
+
 
     // Quick Exit
     document.getElementById('quickExitBtn').addEventListener('click', quickExit);
@@ -360,7 +332,8 @@
         medicalUrgent: fd.get('medicalUrgent'),
         under18: fd.get('under18'),
         city: fd.get('city'),
-        situation: fd.get('situation') || ''
+        situation: fd.get('situation') || '',
+        aiConsent: fd.get('aiConsent') === 'on'
       };
       document.getElementById('filterCity').value = state.intake.city;
       evaluateSafety();
@@ -396,25 +369,6 @@
       localStorage.removeItem(STORAGE_KEYS.OPT_IN);
       document.getElementById('optInStorage').checked = false;
       renderPlan();
-    });
-
-    // Save & Test Supabase Config
-    document.getElementById('saveSupabaseCfgBtn').addEventListener('click', async () => {
-      const url = document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/$/, '');
-      const key = document.getElementById('cfgSupabaseKey').value.trim();
-      const status = document.getElementById('cfgStatusMsg');
-
-      localStorage.setItem(STORAGE_KEYS.SB_URL, url);
-      localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
-
-      status.textContent = 'Testing connection...';
-      await loadResources();
-      const nowCfg = getSupabaseConfig();
-      status.textContent = document.getElementById('connectionBadge').classList.contains('connected')
-        ? 'Connected! Live resources loaded from Supabase.'
-        : nowCfg.configured
-          ? 'Saved, but could not reach resources table yet. Check RLS/tables.'
-          : 'Cleared Supabase config; using local vetted data.';
     });
   }
 

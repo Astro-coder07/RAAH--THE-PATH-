@@ -4,10 +4,13 @@
     "name": "Sakhi One Stop Centre — Lok Nayak Hospital",
     "category": "medical",
     "city": "New Delhi",
-    "address": "Lok Nayak Hospital Campus, Jawaharlal Nehru Marg, New Delhi 110002",
+    "address": "Room 201-207, 2nd Floor, Special Ward, LNJP (Lok Nayak) Hospital, Gate No. 2, New Delhi 110002",
     "phone": "181",
     "hours": "24x7",
-    "languages": ["Hindi", "English"],
+    "languages": [
+      "Hindi",
+      "English"
+    ],
     "source_url": "https://wcd.delhi.gov.in/",
     "verified_at": "2026-03-01"
   },
@@ -19,7 +22,10 @@
     "address": "Nanakpura, Moti Bagh, New Delhi 110021",
     "phone": "1091",
     "hours": "24x7",
-    "languages": ["Hindi", "English"],
+    "languages": [
+      "Hindi",
+      "English"
+    ],
     "source_url": "https://delhipolice.gov.in/",
     "verified_at": "2026-03-01"
   },
@@ -28,24 +34,30 @@
     "name": "Delhi State Legal Services Authority (DSLSA)",
     "category": "legal",
     "city": "New Delhi",
-    "address": "Patiala House Courts Complex, India Gate, New Delhi 110001",
+    "address": "3rd Floor, Rouse Avenue District Court Complex, Pandit Deen Dayal Upadhyaya Marg, New Delhi 110002",
     "phone": "1516",
-    "hours": "Mon-Sat 10:00 AM - 5:00 PM",
-    "languages": ["Hindi", "English"],
-    "source_url": "https://dslsa.org/",
-    "verified_at": "2026-03-01"
+    "hours": "1516 helpline 24x7",
+    "languages": [
+      "Hindi",
+      "English"
+    ],
+    "source_url": "https://delhi.nalsa.gov.in/",
+    "verified_at": "2026-12-24"
   },
   {
     "id": "delhi-dcw-helpline",
-    "name": "Delhi Commission for Women (DCW) Helpline",
+    "name": "Delhi Women Helpline 181 (Women and Child Development Department)",
     "category": "counselling",
     "city": "New Delhi",
-    "address": "C-Block, 2nd Floor, Vikas Bhawan, I.P. Estate, New Delhi 110002",
+    "address": "Phone helpline",
     "phone": "181",
     "hours": "24x7",
-    "languages": ["Hindi", "English"],
+    "languages": [
+      "Hindi",
+      "English"
+    ],
     "source_url": "https://dcw.delhi.gov.in/",
-    "verified_at": "2026-03-01"
+    "verified_at": "2026-12-24"
   },
   {
     "id": "delhi-ncw-24x7",
@@ -55,7 +67,10 @@
     "address": "Plot 21, Jasola Institutional Area, New Delhi 110025",
     "phone": "7827170170",
     "hours": "24x7",
-    "languages": ["Hindi", "English"],
+    "languages": [
+      "Hindi",
+      "English"
+    ],
     "source_url": "https://www.ncw.gov.in/",
     "verified_at": "2026-03-01"
   },
@@ -67,7 +82,10 @@
     "address": "District Combined Hospital Campus, Sector 30, Noida 201301",
     "phone": "181",
     "hours": "24x7",
-    "languages": ["Hindi", "English"],
+    "languages": [
+      "Hindi",
+      "English"
+    ],
     "source_url": "https://up.gov.in/",
     "verified_at": "2026-03-01"
   },
@@ -79,7 +97,10 @@
     "address": "Civil Hospital Premises, Sector 10A, Gurugram 122001",
     "phone": "181",
     "hours": "24x7",
-    "languages": ["Hindi", "English"],
+    "languages": [
+      "Hindi",
+      "English"
+    ],
     "source_url": "https://gurugram.gov.in/",
     "verified_at": "2026-03-01"
   },
@@ -91,8 +112,26 @@
     "address": "24x7 National Emergency Response for Children & Minors",
     "phone": "1098",
     "hours": "24x7",
-    "languages": ["Hindi", "English"],
+    "languages": [
+      "Hindi",
+      "English"
+    ],
     "source_url": "https://www.childlineindia.org/",
     "verified_at": "2026-03-01"
+  },
+  {
+    "id": "india-nalsa-15100",
+    "name": "NALSA Legal Aid Helpline",
+    "category": "legal",
+    "city": "All India",
+    "address": "National phone helpline",
+    "phone": "15100",
+    "hours": "See official site",
+    "languages": [
+      "Hindi",
+      "English"
+    ],
+    "source_url": "https://nalsa.gov.in/",
+    "verified_at": "2026-12-24"
   }
 ]
